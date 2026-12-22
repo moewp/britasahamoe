@@ -173,6 +173,25 @@ Semua opsional — tanpa `.env` project tetap jalan dengan default.
 dan `tmp/`. Repo ini publik: token yang terlanjur ter-push harus dianggap bocor
 dan langsung diganti.
 
+### Deploy ke Render (web service)
+
+| Setting | Nilai | Kenapa |
+|---|---|---|
+| Build Command | `npm install` | tidak ada build step lain |
+| Start Command | `npm start` | sama dengan `node server.js` |
+| Health Check Path | `/health` | statis, balas 200 sebelum feed mana pun di-fetch — jangan pakai `/api/news`, itu menunggu 18 feed |
+| Port | otomatis dari `PORT` | Render menyuntik `PORT` (default 10000), kode baca `process.env.PORT` |
+| Node | dari `engines`, `>=20.12 <27` | rentang **wajib** berbatas atas; `>=20.12` saja membuat Render mengambil versi terbaru dan naik sendiri tiap major |
+| `CACHE_DIR` | `/tmp` (atau disk persisten) | filesystem Render ephemeral: redeploy/restart = cache hilang |
+| `REFRESH_TOKEN` | hex 32 byte | tanpa ini `POST /api/news/refresh` balas **503** dan tidak ada yang bisa memicu fetch |
+
+`NODE_ENV=production` boleh di-set tapi **tidak dibaca kode ini** — Express tanpa
+view/template, jadi efeknya nol. Yang benar-benar berpengaruh hanya tabel di atas.
+
+Linux case-sensitive: seluruh path di repo sudah huruf kecil (`public/`,
+`assets/`, `data/`, `newsService.js`, `quotesService.js`), diverifikasi lewat
+`git ls-files` pada 2026-12-22 — tidak ada nama yang cuma beda kapitalisasi.
+
 ---
 
 ## 9. Cache disk

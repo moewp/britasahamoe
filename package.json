@@ -4,7 +4,7 @@
   "description": "Portal berita & pasar saham Indonesia (IDX) - fokus saham",
   "main": "server.js",
   "engines": {
-    "node": ">=20.12"
+    "node": ">=20.12 <27"
   },
   "scripts": {
     "start": "node server.js",
