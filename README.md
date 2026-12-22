@@ -2,7 +2,7 @@
   <img src="assets/Bull%20and%20Bear%20Mascot%20Logo.png" width="120" alt="britamoe mascot">
 </p>
 
-<h1 align="center">britamoe</h1>
+<h1 align="center">britasahamoe</h1>
 
 <p align="center">
   Indonesian stock-market news dashboard with a live IDX price ticker.<br>
