@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600&display=swap"
+    rel="stylesheet"
+  />
+  <title>britamoe — Berita &amp; Harga Saham</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  
+  <!-- ===== Header ===== -->
+  <header class="header">
+    <!-- ===== Ticker bar harga saham (auto-scroll) ===== -->
+    <div class="ticker" aria-label="Ticker harga saham">
+      <div class="ticker__track" id="tickerTrack">
+        <span class="ticker__loading">Memuat harga…</span>
+      </div>
+    </div>
+    <div class="header__row">
+      <div class="brand">
+        <img class="brand__logo" id="brandLogo" src="/assets/Bull%20and%20Bear%20Mascot%20Logo.png" alt="britamoe — muat ulang halaman" title="Muat ulang halaman" width="64" height="64" role="button" tabindex="0" />
+        <p class="brand__desc">Berita &amp; harga saham Indonesia</p>
+      </div>
+      <div class="header__actions">
+        <button class="theme-toggle" id="themeToggle" aria-label="Ubah tema" title="Ubah tema">
+          <img class="theme-toggle__icon" src="/assets/dark-mode.png" alt="Dark mode" />
+        </button>
+        <button class="theme-toggle" id="timeSortToggle" aria-label="Urutkan berita: terbaru dahulu" title="Urutkan berita: terbaru dahulu" aria-pressed="false">
+          <img class="theme-toggle__icon" src="../assets/24-hours.png" alt="Urutkan terbaru dahulu" />
+        </button>
+        <button class="theme-toggle" id="infoToggle" aria-label="Informasi project" title="Tentang britamoe">
+          <img class="theme-toggle__icon" src="/assets/info.png" alt="Info" />
+        </button>
+      </div>
+    </div>
+
+    <!-- Tab kategori -->
+    <nav class="tabs" id="categoryTabs" aria-label="Kategori">
+      <button class="tab is-active" data-cat="Semua">Semua</button>
+      <button class="tab" data-cat="Market">Market</button>
+      <button class="tab" data-cat="Saham">Saham</button>
+      <button class="tab" data-cat="Corp Action">Corp Action</button>
+      <button class="tab" data-cat="Fundamental">Fundamental</button>
+    </nav>
+
+    <!-- Tab sumber (chip dibuat dinamis dari data yang dikonsumsi) -->
+    <nav class="tabs tabs--sources" id="sourceTabs" aria-label="Sumber">
+      <button class="chip is-active" data-src="Semua">Semua</button>
+      <!-- chip sumber lainnya dirender oleh app.js dari data berita -->
+    </nav>
+
+    <!-- Pencarian & filter cepat -->
+    <div class="tools">
+      <input
+        class="search"
+        id="searchInput"
+        type="search"
+        placeholder="Cari judul, emiten, atau ticker…"
+        autocomplete="off"
+        aria-label="Cari berita"
+      />
+      <button
+        class="chip chip--toggle"
+        id="materialToggle"
+        aria-pressed="false"
+        title="Tampilkan hanya berita material"
+      >
+        Material
+      </button>
+    </div>
+
+    <!-- Filter aktif (ticker) — muncul hanya saat ada filter -->
+    <div class="filterbar" id="activeFilters" hidden></div>
+  </header>
+
+  <!-- ===== Feed berita ===== -->
+  <main class="feed" id="feed">
+    <div class="feed__status" id="feedStatus">Memuat berita…</div>
+  </main>
+
+  <!-- ===== Footer ===== -->
+  <footer class="footer">
+    <p>Harga via Yahoo Finance · Berita dari berbagai media terverifikasi</p>
+    <p class="footer__disclaimer">
+      © britamoe — Konten hanya untuk edukasi, bukan saran investasi. Hak
+      cipta berita milik masing-masing penerbit.
+    </p>
+  </footer>
+
+  <!-- ===== Detail view (overlay) ===== -->
+  <div class="detail" id="detail" hidden>
+    <div class="detail__sheet" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+      <button class="detail__close" id="detailClose" aria-label="Tutup">✕</button>
+      <span class="detail__source" id="detailSource"></span>
+      <h2 class="detail__title" id="detailTitle"></h2>
+      <p class="detail__meta" id="detailMeta"></p>
+      <p class="detail__summary" id="detailSummary"></p>
+      <a class="detail__link" id="detailLink" target="_blank" rel="noopener">
+        Baca artikel lengkap ↗
+      </a>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+
+  <!-- ===== Info sheet (tombol ℹ️ di header) ===== -->
+  <div class="info" id="infoSheet" hidden>
+    <div class="info__sheet" role="dialog" aria-modal="true" aria-labelledby="infoTitle">
+      <button class="info__close" id="infoClose" aria-label="Tutup">✕</button>
+      <h2 id="infoTitle">ℹ️ Tentang britamoe</h2>
+      <h3>Deskripsi</h3>
+      <p>
+        britamoe adalah ringkasan berita dan harga saham Indonesia yang
+        ditampilkan secara real-time. Gabungkan berita dari berbagai media
+        dengan ticker bursa, lalu urutkan berdasarkan skor urgensi sehingga
+        berita material (dividen, akuisisi, suspensi) tampil di atas.
+      </p>
+      <h3>Legendary — tipe berita</h3>
+      <ul>
+        <li><strong>Material</strong> — katalis keras yang berdampak langsung pada harga saham, misal dividen, akuisisi, suspensi, pengubah direksi.</li>
+        <li><strong>Basic Material</strong> — berita seputar sektor bahan benda dasar (mining, kimia, hutan, lantaran komoditas).</li>
+      </ul>
+      <h3>Market yang ditampilkan</h3>
+      <ul>
+        <li><strong>Saham</strong> — berita emiten dan pergerakan harga lembar saham BEI.</li>
+        <li><strong>Corp Action</strong> — aksi korporat: dividen, right issue, stock split, gabungan, peleburan.</li>
+        <li><strong>Fundamental</strong> — laporan keuangan, pertumbuhan, rasio, dan analisis dasar perusahaan.</li>
+      </ul>
+      <h3>Data ticker</h3>
+      <p>Update ticker setiap <strong>10 menit</strong> sekali dari sumber referensi.</p>
+      <h3>Credit &amp; referensi data</h3>
+      <ul>
+        <li>Harga saham: <a href="https://finance.yahoo.com/" target="_blank" rel="noopener">Yahoo Finance</a></li>
+        <li>Inspired by News aggregator: <a href="https://newsaggregate.vercel.app/" target="_blank" rel="noopener">newsaggregate.vercel.app</a></li>
+        <li>Repositori &amp; referensi yang digunakan:</li>
+        <ul>
+          <li><a href="https://github.com/emilkowalski/sonner" target="_blank" rel="noopener">emilkowalski/sonner</a> — notifikasi toast</li>
+          <li><a href="https://github.com/oktorio/indo_news_scraper" target="_blank" rel="noopener">oktorio/indo_news_scraper</a> — scraper berita Indonesia</li>
+          <li><a href="https://github.com/arbyazra123/auto-news" target="_blank" rel="noopener">arbyazra123/auto-news</a> — pengolahan berita otomatis</li>
+          <li><a href="https://github.com/Rachdyan/ktbknidx" target="_blank" rel="noopener">Rachdyan/ktbknidx</a> — data saham BEI / idx</li>
+          <li><a href="https://github.com/vnurhaqiqi/scraping-cnbcindonesia-api" target="_blank" rel="noopener">vnurhaqiqi/scraping-cnbcindonesia-api</a> — scraping CNBC Indonesia</li>
+          <li><a href="https://github.com/nichsedge/idx-bei" target="_blank" rel="noopener">nichsedge/idx-bei</a> — data indeks & ticker BEI</li>
+        </ul>
+        <li>Sumber berita (RSS / scraping): Bloomberg Technoz, Kompas Money, Investor.id, InvestorTrust, TradingView, CNBC Indonesia, Kompas, Detik, Kontan, Bisnis Indonesia.</li>
+      </ul>
+      <p class="footer__disclaimer">
+        Konten hanya untuk edukasi, bukan saran investasi. Hak cipta berita milik masing-masing penerbit.
+      </p>
+    </div>
+  </div>
+</body>
+</html>
