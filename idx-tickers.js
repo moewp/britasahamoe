@@ -2,10 +2,10 @@
  * AUTO-GENERATED — jangan edit manual.
  *
  * Sumber: assets/dataset/IDX-IC-14Des2026.csv (data resmi BEI / IDX-IC).
- * Dibuat : 2026-12-14
+ * Dibuat : 2026-12-22
  * Isi    : 959 emiten, kode lowercase → { names: [nama resmi], sector }.
  *
- * Regenerate: node tmp/generate-idx.js
+ * Regenerate: node tools/generate-idx.js
  * File ini hanya nama resmi. Alias populer (mis. "bca", "pgn", "ace hardware")
  * ada di newsIssuers.js yang menggabungkan file ini dengan kurasi manual.
  */

@@ -14,7 +14,7 @@
  * Karena itu alias kurasi digabungkan, bukan ditimpa.
  *
  * Menambah emiten baru: cukup regenerate `idx-tickers.js`
- * (node tmp/generate-idx.js). Tambah alias populer di CURATED_ALIASES
+ * (node tools/generate-idx.js). Tambah alias populer di CURATED_ALIASES
  * hanya kalau emiten itu sering muncul di berita.
  */
 
