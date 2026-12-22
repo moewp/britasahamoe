@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/Bull%20and%20Bear%20Mascot%20Logo.png" width="120" alt="britamoe mascot">
+  <img src="assets/Bull%20and%20Bear%20Mascot%20Logo.png" width="120" alt="britasahamoe mascot">
 </p>
 
 <h1 align="center">britasahamoe</h1>
@@ -15,7 +15,7 @@
 
 ---
 
-britamoe pulls market news from **15 Indonesian financial outlets** (18 RSS feeds), throws away everything that isn't genuinely about the capital market, auto-tags each surviving article with the issuer tickers and IDX-IC sector it mentions, then ranks it by urgency. A live price ticker fed by Yahoo Finance runs above the feed.
+britasahamoe pulls market news from **15 Indonesian financial outlets** (18 RSS feeds), throws away everything that isn't genuinely about the capital market, auto-tags each surviving article with the issuer tickers and IDX-IC sector it mentions, then ranks it by urgency. A live price ticker fed by Yahoo Finance runs above the feed.
 
 It is a reading tool, not a trading system. Nothing here places orders.
 
@@ -260,4 +260,4 @@ Price data from [Yahoo Finance](https://finance.yahoo.com/). Issuer classificati
 
 ## Disclaimer
 
-Educational tooling, not investment advice. Article copyright belongs to the respective publishers; britamoe displays title, short excerpt, and a link back to the source — it does not republish article bodies.
+Educational tooling, not investment advice. Article copyright belongs to the respective publishers; britasahamoe displays title, short excerpt, and a link back to the source — it does not republish article bodies.

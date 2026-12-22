@@ -1,4 +1,4 @@
-# Catatan Penting — Project britamoe (saham-hub)
+# Catatan Penting — Project britasahamoe (saham-hub)
 
 > Ringkasan hal-hal yang **wajib diketahui** sebelum menyentuh kode ini.
 > Terakhir diperbarui: 2026-12-22.
@@ -9,7 +9,7 @@
 
 | Item | Nilai |
 |---|---|
-| Nama paket | `idx-saham-hub` (nama tampil UI: **britamoe**) |
+| Nama paket | `idx-saham-hub` (nama tampil UI: **britasahamoe**) |
 | Folder | `d:\m\projectmoe\saham-hub` |
 | Tujuan | Portal berita & harga saham Indonesia (IDX), fokus saham |
 | Runtime | Node **v26.13.1** di mesin dev; `engines` menuntut **≥ 20.12** (`fetch` native, `process.loadEnvFile`) |
@@ -200,7 +200,7 @@ Terverifikasi dari luar pada 2026-12-22 09:15 UTC:
 | `/api/health/feeds` | **18 ok / 0 failed** | `total:18, ok:18, failed:0` |
 | `/api/news` | 366 artikel | `count:366` |
 | `/api/quotes` | 9 ticker = daftar default | `WATCHLIST_JSON` di host **belum** di-set |
-| Judul UI | `britamoe — Berita & Harga Saham` | `curl https://britasahamoe.my.id/` |
+| Judul UI | `britasahamoe — Berita & Harga Saham` | `curl https://britasahamoe.my.id/` |
 
 Setting yang harus ada di dashboard (tidak satu pun berasal dari repo):
 

@@ -1,4 +1,4 @@
-# Watchlist Development — Rencana Fitur britamoe
+# Watchlist Development — Rencana Fitur britasahamoe
 
 > Dokumen perencanaan. **Tidak ada kode yang diubah oleh file ini.**
 > Dibuat: 2026-12-02 · Basis: kode `saham-hub` (repo: `github.com/moewp/britasahamoe`).
@@ -36,7 +36,7 @@
 
 ## 2. Fokus utama: Fase 7 — Watchlist Development
 
-Target akhir: *"Saya buka britamoe, langsung lihat 9 emiten saya: harga,
+Target akhir: *"Saya buka britasahamoe, langsung lihat 9 emiten saya: harga,
 perubahan, berapa berita baru hari ini, dan berita paling material yang
 menyebut emiten saya."*
 

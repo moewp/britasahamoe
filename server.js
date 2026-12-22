@@ -123,7 +123,7 @@ app.post('/api/news/refresh', async (req, res) => {
 
 app.listen(PORT, () => {
   console.log('=========================================');
-  console.log('  britamoe berjalan');
+  console.log('  britasahamoe berjalan');
   console.log(`  Dashboard : http://localhost:${PORT}`);
   console.log(`  API news  : http://localhost:${PORT}/api/news`);
   console.log(
