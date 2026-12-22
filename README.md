@@ -182,7 +182,8 @@ quotesService.js       Yahoo Finance chart API, price cache
 cacheStore.js          readCache() / writeCache(), synchronous JSON on disk
 tools/generate-idx.js  Rebuilds idx-tickers.js from the bundled IDX-IC CSV
 public/                index.html + app.js + style.css (vanilla, no build step)
-assets/                Logo, UI icons, dataset CSVs
+assets/                Logo and UI icons — the only folder served over HTTP
+data/                  IDX-IC source CSVs — build input, deliberately not served
 documentation/         Indonesian-language working notes (catatan-penting.md)
 ```
 
@@ -190,7 +191,7 @@ documentation/         Indonesian-language working notes (catatan-penting.md)
 
 **Feeds.** Nine direct RSS endpoints (CNBC Indonesia ×3, Kontan ×2, Detik Finance, CNN Indonesia, Antara, Liputan6) plus nine Google News RSS queries for outlets without a working official feed — Bisnis.com, Katadata, EmitenNews, IDX Channel, Bloomberg Technoz, Kompas Money, Investor.id, InvestorTrust, TradingView. The full list with URLs is in `config.js`.
 
-**Issuers.** `assets/dataset/IDX-IC-14Des2026.csv` — official IDX-IC sector classification, 960 rows. `assets/dataset/Daftar Saham - 20261214.csv` is the accompanying listing sheet.
+**Issuers.** `data/IDX-IC-14Des2026.csv` — official IDX-IC sector classification, 960 rows. `data/Daftar Saham - 20261214.csv` is the accompanying listing sheet. Both live outside `assets/` so they aren't reachable over HTTP; only the generator reads them.
 
 **Prices.** Yahoo Finance chart API.
 
@@ -200,8 +201,8 @@ documentation/         Indonesian-language working notes (catatan-penting.md)
 
 ```bash
 # 1. Download the latest "Daftar Saham per Sektor" from idx.co.id
-#    (Data Pasar → Daftar Saham per Sektor) and drop the CSV in assets/dataset/
-# 2. Point tools/generate-idx.js at it (SRC constant, line 18)
+#    (Data Pasar → Daftar Saham per Sektor) and drop the CSV in data/
+# 2. Point tools/generate-idx.js at it (SRC constant, line 21)
 # 3. Regenerate
 node tools/generate-idx.js
 ```

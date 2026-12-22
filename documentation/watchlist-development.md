@@ -1,7 +1,7 @@
 # Watchlist Development — Rencana Fitur britamoe
 
 > Dokumen perencanaan. **Tidak ada kode yang diubah oleh file ini.**
-> Dibuat: 2026-12-02 · Basis: kode `saham-hub` (belum `git init`).
+> Dibuat: 2026-12-02 · Basis: kode `saham-hub` (repo: `github.com/moewp/britasahamoe`).
 
 ---
 
@@ -9,9 +9,9 @@
 
 | Area | Status | Bukti di kode |
 |---|---|---|
-| Feed berita | 13 feed RSS, `Promise.allSettled` + timeout 15 s | `config.js` → `FEEDS` |
+| Feed berita | 18 feed RSS (15 media), `Promise.allSettled` + timeout 15 s | `config.js` → `FEEDS` |
 | Filter khusus saham | include + exclude keyword, word-boundary | `newsFilter.js` |
-| Auto-tag emiten | 62 emiten (alias nama → ticker + sektor) | `newsIssuers.js` |
+| Auto-tag emiten | 959 emiten IDX-IC + alias kurasi (nama → ticker + sektor) | `newsIssuers.js` + `idx-tickers.js` |
 | Skor urgensi | +10 material, +5 ada ticker, −5 noise | `evaluateStockArticle()` |
 | Dedup | URL ternormalisasi + Jaccard judul ≥ 0,62 | `newsService.js` |
 | Kategori | Corp Action → Fundamental → Market → Saham | `detectCategory()` |
@@ -159,7 +159,7 @@ saja (tidak berulang setiap polling 5 menit).
 
 | # | Item | Kenapa perlu | Ukuran |
 |---|---|---|---|
-| A | Perluas `newsIssuers.js` 62 → ±200 emiten likuid | Emiten watchlist yang tidak ada di lookup tidak akan pernah ter-tag di berita, jadi fitur 7.3/7.5 mati untuk emiten itu | sedang |
+| A | Perkuat alias kurasi untuk emiten watchlist | 959 emiten sudah tercakup lewat nama resmi, tapi judul berita sering memakai nama pendek ("Bank Mandiri", "PGN", "Adaro") yang hanya ter-tag kalau aliasnya dikurasi. Emiten watchlist tanpa alias = fitur 7.3/7.5 buta untuk emiten itu | kecil |
 | B | Satukan `POPULAR_TICKERS` ke lookup `ISSUERS` | Pengaman ticker di `newsFilter.js` masih daftar terpisah dari `ISSUERS`; dua sumber kebenaran rawan melenceng | kecil |
 | C | Validasi `yfSymbol` sebelum disimpan | Simbol salah bikin `quotesService` gagal per-entri (sudah ditangani `try/catch`, tapi user tidak dapat feedback) | kecil |
 | D | Endpoint `GET /api/watchlist/quotes` | Panel butuh harga + berita per emiten dalam 1 request, bukan N request | kecil |
@@ -199,7 +199,8 @@ endpoint yang belum ada.
 - [ ] Chip "Watchlist saja" memfilter feed dengan benar.
 - [ ] Klik `＋` di badge menambah emiten tanpa membuka overlay.
 - [ ] Tidak ada error di Console browser; `node --check` lulus semua file JS.
-- [ ] `GET /api/health/feeds` tetap `failed: 0` (tidak ada regresi pipeline).
+- [ ] `GET /api/health/feeds` tidak menunjukkan regresi pipeline — `failed` hanya
+      berisi feed yang memang sedang timeout (Detik Finance sesekali 15 dtk).
 - [ ] Semua teks dinamis dilewatkan `esc()` (tidak ada XSS lewat judul berita).
 
 ---
@@ -215,6 +216,3 @@ endpoint yang belum ada.
   jangan dipakai untuk arsip berita besar.
 - Semua `catch` di service ini sengaja "diam" (best-effort). Ikuti pola itu.
 - Jalankan `node --check <file>` setelah setiap edit.
-
-
-

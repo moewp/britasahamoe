@@ -19,7 +19,7 @@ const parser = new Parser({
 });
 
 // Muat cache disk sekali di awal supaya request pertama setelah restart
-// langsung dapat data lama (tidak menunggu 13 feed).
+// langsung dapat data lama (tidak menunggu 18 feed).
 // Cache lama ikut dipangkas: entri kedaluwarsa / bertanggal rusak dibuang,
 // supaya backlog seperti artikel 2017 tidak "hidup kembali" tiap restart.
 const persisted = readCache(CACHE_KEY);

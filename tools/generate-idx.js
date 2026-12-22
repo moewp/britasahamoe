@@ -9,13 +9,16 @@
 // karena kolom "Subsektor" dan "Index" berisi koma di dalam tanda kutip.
 //
 // Perbarui sebulan sekali: unduh ulang IDX-IC dari idx.co.id → Data Pasar →
-// Daftar Saham per Sektor, taruh di assets/dataset/, lalu jalankan ulang.
+// Daftar Saham per Sektor, taruh di data/, lalu jalankan ulang.
 
 const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.join(__dirname, '..');
-const SRC = path.join(ROOT, 'assets', 'dataset', 'IDX-IC-14Des2026.csv');
+// CSV sumber sengaja di `data/`, bukan `assets/`: server.js memount `assets/`
+// ke HTTP publik, sementara file 220 KB ini input build dan tidak perlu bisa
+// diunduh siapa pun.
+const SRC = path.join(ROOT, 'data', 'IDX-IC-14Des2026.csv');
 const OUT = path.join(ROOT, 'idx-tickers.js');
 
 /**
@@ -122,7 +125,7 @@ const today = new Date().toISOString().slice(0, 10);
 const out = `/**
  * AUTO-GENERATED — jangan edit manual.
  *
- * Sumber: assets/dataset/IDX-IC-14Des2026.csv (data resmi BEI / IDX-IC).
+ * Sumber: data/IDX-IC-14Des2026.csv (data resmi BEI / IDX-IC).
  * Dibuat : ${today}
  * Isi    : ${stats.dipakai} emiten, kode lowercase → { names: [nama resmi], sector }.
  *

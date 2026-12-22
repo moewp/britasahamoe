@@ -1,7 +1,7 @@
 /**
  * Cache disk sederhana untuk data API (berita & quotes).
  * Tujuan: setelah server restart, data terakhir tetap tampil instan
- * (stale-while-revalidate) alih-alih layar kosong menunggu 13 feed selesai.
+ * (stale-while-revalidate) alih-alih layar kosong menunggu 18 feed selesai.
  *
  * File JSON ditulis ke <dir>/<name>.json. Semua error I/O diabaikan
  * supaya kegagalan disk tidak pernah membuat API ikut gagal.

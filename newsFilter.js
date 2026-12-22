@@ -1,6 +1,7 @@
 /**
  * Filter berita saham / pasar modal.
- * Berasal dari riset di `tmp/daftar_exclude_include_keywords_berita_saham.js`.
+ * Awalnya disusun dari riset kata kunci terpisah; daftar yang berlaku sekarang
+ * ada di file ini, bukan di dokumen lain.
  *
  * Keunggulan dibanding filter `String.includes()` polos:
  *  - Pakai word boundary (\b) → keyword pendek ("lot", "per", "gol", "ara")
@@ -113,8 +114,8 @@ const ISSUERS = require('./newsIssuers');
 // --- Index kata → kandidat emiten (perbaikan performa) ---
 //
 // Sebelumnya `evaluateStockArticle` menguji SEMUA regex alias untuk SETIAP
-// artikel. Dengan 62 emiten itu masih wajar, tapi dataset IDX-IC berisi ~945
-// emiten (~1.500 alias) → ~380.000 tes regex per refresh 255 artikel, dan
+// artikel. Dengan 62 emiten itu masih wajar, tapi lookup sekarang memuat 959
+// emiten (1.056 alias) → ~370.000 tes regex per refresh (~350 artikel), dan
 // itu berjalan di jalur sinkron sehingga response API ikut tertahan.
 //
 // Solusi: petakan token pertama tiap alias → daftar emiten kandidat. Artikel

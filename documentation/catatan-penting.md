@@ -1,7 +1,7 @@
 # Catatan Penting — Project britamoe (saham-hub)
 
 > Ringkasan hal-hal yang **wajib diketahui** sebelum menyentuh kode ini.
-> Terakhir diperbarui: 2026-12-02.
+> Terakhir diperbarui: 2026-12-22.
 
 ---
 
@@ -12,12 +12,12 @@
 | Nama paket | `idx-saham-hub` (nama tampil UI: **britamoe**) |
 | Folder | `d:\m\projectmoe\saham-hub` |
 | Tujuan | Portal berita & harga saham Indonesia (IDX), fokus saham |
-| Runtime | Node **v26.13.1** (native `fetch`, `process.loadEnvFile`) |
+| Runtime | Node **v26.13.1** di mesin dev; `engines` menuntut **≥ 20.12** (`fetch` native, `process.loadEnvFile`) |
 | Framework | Express **4.19.2** + `rss-parser` **3.13.0** |
 | Dependency | **Hanya 2** — jangan tambah tanpa alasan kuat |
 | Frontend | HTML + CSS + JS vanilla (tanpa build step, tanpa framework) |
 | Database | **Tidak ada.** Persistensi = file JSON di `.cache/` |
-| Git | **Belum di-`init`** |
+| Git | Publik — <https://github.com/moewp/britasahamoe>, branch `main` |
 
 ### Cara jalan
 
@@ -35,18 +35,22 @@ Default: <http://localhost:3000>
 
 | File | Baris | Isi |
 |---|---|---|
-| `server.js` | 78 | Express app, 5 route, static serving |
-| `config.js` | 115 | `.env` loader, `WATCHLIST`, `FEEDS` (13), konstanta cache & umur berita |
+| `server.js` | 136 | Express app, 5 route API, static serving, guard `REFRESH_TOKEN` |
+| `config.js` | 136 | `.env` loader, `WATCHLIST`, `FEEDS` (18), konstanta cache & umur berita |
 | `newsService.js` | 402 | Fetch RSS, saring umur, filter, dedup, kategori, cache |
-| `newsFilter.js` | 272 | `evaluateStockArticle()`, `looksLikeSectionPage()`, keyword & regex |
-| `newsIssuers.js` | 97 | Lookup **62 emiten** → `{ names, sector }` |
+| `newsFilter.js` | 348 | `evaluateStockArticle()`, `looksLikeSectionPage()`, keyword & regex |
+| `newsIssuers.js` | 144 | Gabung `idx-tickers.js` (**959 emiten**) + alias kurasi manual |
+| `idx-tickers.js` | 5768 | **Auto-generated** dari CSV IDX-IC — jangan edit manual |
 | `quotesService.js` | 147 | Yahoo Finance chart API, cache 60 dtk |
 | `cacheStore.js` | 60 | `readCache()` / `writeCache()` JSON sinkron |
-| `public/index.html` | 158 | Struktur UI + info sheet |
-| `public/app.js` | 387 | Semua logika UI (vanilla, tanpa modul) |
-| `public/style.css` | 719 | Tema light/dark via CSS variable |
-| `assets/` | — | logo, ikon (png) |
-| `tmp/` | — | **Dokumen riset & rencana — bukan kode yang di-serve** |
+| `tools/generate-idx.js` | 158 | Regenerasi `idx-tickers.js` dari `data/IDX-IC-*.csv` |
+| `public/index.html` | 161 | Struktur UI + info sheet |
+| `public/app.js` | 437 | Semua logika UI (vanilla, tanpa modul) |
+| `public/style.css` | 739 | Tema light/dark via CSS variable |
+| `assets/` | — | Logo + ikon PNG. **Satu-satunya folder yang di-serve HTTP** (`/assets`) |
+| `data/` | — | CSV sumber IDX-IC (input build). Sengaja di luar `assets/` agar tidak bisa diunduh |
+| `documentation/` | — | Catatan kerja: `catatan-penting.md`, `watchlist-development.md` |
+| `tmp/` | — | Scratch lokal — **gitignored**, tidak ada di repo |
 
 ---
 
@@ -63,12 +67,18 @@ Default: <http://localhost:3000>
 Tidak ada `express.json()` di `server.js` — semua route saat ini tanpa body.
 **Kalau nanti menambah `POST` dengan body JSON, middleware itu wajib ditambah.**
 
+Hanya dua folder yang di-serve ke HTTP: `public/` di `/` dan `assets/` di
+`/assets`. `data/`, `.cache/`, `documentation/`, dan semua `.js` di root
+**tidak bisa diakses** — diverifikasi 2026-12-22: `/data/IDX-IC-14Des2026.csv`,
+`/.cache/news.json`, `/config.js` semuanya 404. Karena itu CSV sumber IDX-IC
+disimpan di `data/`, bukan `assets/`.
+
 ---
 
 ## 4. Pipeline berita (urutan pasti)
 
 ```
-13 feed RSS
+18 feed RSS (15 media)
   └─ Promise.allSettled + timeout 15 dtk per feed  (feed mati ≠ crash)
       └─ stripSourceSuffix()      buang " - Bisnis.com" di akhir judul
           └─ LAPIS 1: saring umur   buang >72 jam, tanggal masa depan, tanggal invalid
@@ -109,7 +119,8 @@ Kategori ditentukan **berurutan** di `detectCategory()`:
 1. **`POPULAR_TICKERS` di `newsFilter.js`** vs **`ISSUERS` di `newsIssuers.js`**.
    Keduanya daftar ticker terpisah. Menambah emiten di satu tempat **tidak**
    otomatis masuk yang lain.
-2. **`WATCHLIST` di `config.js`** (9 emiten hard-coded) vs `ISSUERS` (62 emiten).
+2. **`WATCHLIST` di `config.js`** (9 emiten hard-coded) vs `ISSUERS` (959 emiten
+   dari IDX-IC + alias kurasi).
    Emiten yang ada di watchlist tapi tidak ada di `ISSUERS` **tidak akan pernah
    ter-tag** di berita — jadi tidak muncul saat filter ticker dipakai.
 
@@ -139,8 +150,10 @@ Jangan dipanggil sendirian — bisa membuang berita asli.
 **maksimal 3 hari terakhir**. Tidak ada arsip historis. Kalau user ingin
 "berita 3 bulan lalu", perlu lapisan arsip terpisah (belum ada).
 
-Hasil verifikasi terakhir: 13/13 feed OK, 255 artikel, **0 artikel > 72 jam**,
-0 halaman rubrik tersisa.
+Hasil verifikasi terakhir (2026-12-22, refresh paksa lewat
+`POST /api/news/refresh`): **17/18 feed OK** — Detik Finance timeout 15 dtk,
+feed lain tetap diproses — 350 artikel tersaji, umur artikel **0,1–71,7 jam**,
+**0 artikel > 72 jam**, 0 tanggal invalid, 0 halaman rubrik tersisa.
 
 ---
 
@@ -156,13 +169,15 @@ Semua opsional — tanpa `.env` project tetap jalan dengan default.
 | `NEWS_MAX_AGE_HOURS` | `72` | Batas umur artikel; nilai invalid → fallback 72 |
 | `NEWS_MAX_FUTURE_MINUTES` | `60` | Toleransi tanggal masa depan |
 
-`.env` **jangan pernah di-commit** (belum ada `.gitignore` — ini risiko nyata).
+`.env` **jangan pernah di-commit** — sudah masuk `.gitignore` bersama `.cache/`
+dan `tmp/`. Repo ini publik: token yang terlanjur ter-push harus dianggap bocor
+dan langsung diganti.
 
 ---
 
 ## 9. Cache disk
 
-`.cache/news.json` (~147 KB) dan `.cache/quotes.json` (~0,7 KB),
+`.cache/news.json` (~210 KB untuk ~350 artikel) dan `.cache/quotes.json` (~0,7 KB),
 format `{ savedAt, data }`. Ditulis **sinkron** setiap refresh berhasil.
 
 - Cache berita dipangkas `isFreshEnough()` saat server start → entri basi
@@ -177,9 +192,9 @@ format `{ savedAt, data }`. Ditulis **sinkron** setiap refresh berhasil.
 ## 10. Frontend — hal yang gampang bikin bug
 
 - **`state` object tunggal** di `public/app.js` baris 2:
-  `{ news, quotes, cat, src, q, ticker, materialOnly, theme }`.
+  `{ news, quotes, cat, src, q, ticker, materialOnly, sortNewestFirst, theme }`.
   Menambah filter baru = tambah field di sini + logika di `filteredNews()`.
-- **`filteredNews()`** (baris 139) adalah satu-satunya tempat filter. Jangan
+- **`filteredNews()`** (baris 140) adalah satu-satunya tempat filter. Jangan
   saring di `renderNews()`.
 - **`esc()` wajib** untuk semua teks dari API (judul berita bisa berisi `<`).
 - **Delegasi event** dipakai di `#feed` — badge ticker pakai `data-ticker`,
@@ -203,7 +218,10 @@ format `{ savedAt, data }`. Ditulis **sinkron** setiap refresh berhasil.
 - `changePct` dihitung dari 2 close harian terakhir, **bukan** dari
   `previousClose` di metadata.
 - User-Agent browser wajib dikirim; timeout 8 dtk per simbol.
-- Gagal 1 simbol tidak menggagalkan yang lain (`Promise.allSettled`).
+- Gagal 1 simbol tidak menggagalkan yang lain: tiap ticker di dalam chunk
+  `Promise.all` punya `try/catch` sendiri dan diganti placeholder
+  `{ price: null, error: true }`, jadi UI tetap tahu ticker itu ada.
+- Kalau **semua** simbol gagal, cache lama dipertahankan — bukan ditimpa null.
 - Simbol dari watchlist **tidak divalidasi** — simbol salah akan gagal
   diam-diam untuk entri itu saja.
 
@@ -245,28 +263,25 @@ format `{ savedAt, data }`. Ditulis **sinkron** setiap refresh berhasil.
 | 3.1 | Bersihkan kontaminasi berita lama (batas umur + deteksi halaman rubrik) | **selesai, terverifikasi** |
 | 4 | UI: pencarian, toggle Material, badge ticker klik-able, filter bar | selesai — **belum diverifikasi visual di browser** |
 | 5 | Health endpoint `/api/health/feeds` | selesai |
-| 6 | `git init` + `.gitignore` | **ditunda** atas permintaan user |
-| 7 | Watchlist development | belum mulai — lihat `tmp/watchlist-development.md` |
+| 6 | `git init` + `.gitignore` + repo publik | selesai |
+| 6.1 | README publik, generator dipindah ke `tools/`, dataset keluar dari `assets/` | selesai |
+| 7 | Watchlist development | belum mulai — lihat `documentation/watchlist-development.md` |
 
 **Utang teknis yang masih terbuka:**
 
-1. Belum ada `.gitignore` → `.env` dan `.cache/` berisiko ter-commit.
-2. Belum ada arsip berita → pencarian maksimal 3 hari.
-3. `newsIssuers.js` baru 62 emiten dari ±900 emiten BEI.
-4. `POPULAR_TICKERS` duplikat fungsi dengan `ISSUERS`.
-5. Belum ada test otomatis (semua verifikasi manual).
+1. Belum ada arsip berita → pencarian maksimal 3 hari.
+2. `POPULAR_TICKERS` duplikat fungsi dengan `ISSUERS`.
+3. Belum ada test otomatis (semua verifikasi manual).
+4. Detik Finance RSS kadang timeout 15 dtk; feed lain tetap jalan, tapi pada
+   siklus itu berita Detik hilang sampai refresh berikutnya.
 
 ---
 
 ## 15. Referensi
 
-- `tmp/improvement-kah.txt` — riset 5 area upgrade pipeline (dedup lintas
-  media, auto-tagging, weighted scoring, efisiensi fetch, sentimen).
-- `tmp/daftar_exclude_include_keywords_berita_saham.js` — sumber kata kunci
-  yang dipakai `newsFilter.js`.
-- `tmp/daftar_lengkap_rss_feed_berita_nasional_internasional.md` — kandidat
-  feed tambahan.
-- `tmp/watchlist-development.md` — rencana Fase 7.
-
-
-
+- `documentation/watchlist-development.md` — rencana Fase 7, ikut ter-commit.
+- Riset lokal (`tmp/improvement-kah.txt`, `tmp/tambahan-rss-feed.txt`,
+  `tmp/daftar_lengkap_rss_feed_berita_nasional_internasional.md`,
+  `tmp/daftar_exclude_include_keywords_berita_saham.js`) **gitignored** dan
+  tidak ikut repo — hanya ada di mesin lokal. Daftar kata kunci yang benar-benar
+  berlaku ada langsung di `newsFilter.js`, bukan di file riset itu.

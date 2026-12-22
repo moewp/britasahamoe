@@ -1,7 +1,7 @@
 /**
  * AUTO-GENERATED — jangan edit manual.
  *
- * Sumber: assets/dataset/IDX-IC-14Des2026.csv (data resmi BEI / IDX-IC).
+ * Sumber: data/IDX-IC-14Des2026.csv (data resmi BEI / IDX-IC).
  * Dibuat : 2026-12-22
  * Isi    : 959 emiten, kode lowercase → { names: [nama resmi], sector }.
  *
