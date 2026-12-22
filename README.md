@@ -9,6 +9,10 @@
   Node.js + Express, two dependencies, no database, no build step.
 </p>
 
+<p align="center">
+  <b>Live:</b> <a href="https://britasahamoe.my.id/">britasahamoe.my.id</a>
+</p>
+
 ---
 
 britamoe pulls market news from **15 Indonesian financial outlets** (18 RSS feeds), throws away everything that isn't genuinely about the capital market, auto-tags each surviving article with the issuer tickers and IDX-IC sector it mentions, then ranks it by urgency. A live price ticker fed by Yahoo Finance runs above the feed.
@@ -213,20 +217,27 @@ Curated aliases live in `newsIssuers.js` and are never overwritten by regenerati
 
 ## Deployment
 
-Works on any Node ≥ 20.12 host. Two settings matter for a public deployment:
+Live at **<https://britasahamoe.my.id>** — Railway, one Node service, no build step. Verified from the outside: `/health` answers `200` in ~0.3 s, all 18 feeds report `ok`, and the cache holds ~366 articles.
 
-```bash
-CACHE_DIR=/tmp              # if the filesystem is read-only or ephemeral
-REFRESH_TOKEN=<32-byte hex> # required for manual refresh and deploy warmup
-```
+| Setting | Value | Why |
+|---|---|---|
+| Build | auto-detected, `npm ci` | nothing to compile |
+| Start | `npm start` | same as `node server.js` |
+| Healthcheck path | `/health` | static 200 before any feed is touched — never `/api/news`, that waits on 18 feeds and fails the check |
+| Port | injected `PORT` | `server.js` reads `process.env.PORT`, so no port setting to configure |
+| `CACHE_DIR` | `/data` (mounted volume) or `/tmp` | anything writable outside the repo; ephemeral storage loses the cache on every redeploy |
+| `REFRESH_TOKEN` | 32-byte hex | without it `POST /api/news/refresh` answers 503 and nothing can force a fetch |
+| `WATCHLIST_JSON` | optional | the live instance runs the 9-ticker default from `config.js` |
+
+On a builder that resolves the Node version from `package.json`, pin it explicitly (`RAILPACK_NODE_VERSION=22` on Railway) — `engines` here is a range, `>=20.12 <27`, and a builder is not obliged to resolve a range.
 
 Then warm the cache once after the process is up:
 
 ```bash
-curl -X POST https://your-host/api/news/refresh -H "Authorization: Bearer $REFRESH_TOKEN"
+curl -X POST https://britasahamoe.my.id/api/news/refresh -H "Authorization: Bearer $REFRESH_TOKEN"
 ```
 
-A start command of `npm start`, or `node server.js` directly. Nothing else to build.
+Hosts that stop idle containers add a cold start to the first request after a quiet period; a mounted volume means that request still renders from the previous cache instead of an empty page.
 
 ## Known limitations
 

@@ -188,6 +188,38 @@ dan langsung diganti.
 `NODE_ENV=production` boleh di-set tapi **tidak dibaca kode ini** — Express tanpa
 view/template, jadi efeknya nol. Yang benar-benar berpengaruh hanya tabel di atas.
 
+### Deploy live: Railway — britasahamoe.my.id
+
+Terverifikasi dari luar pada 2026-12-22 09:15 UTC:
+
+| Fakta | Nilai | Cara cek |
+|---|---|---|
+| Domain | `https://britasahamoe.my.id` | `curl -I https://britasahamoe.my.id/health` |
+| Platform | Railway, edge `sin1` | header `Server: railway-hikari`, `x-railway-edge: sin1` |
+| `/health` | `200` dalam ~0,30 dtk | `curl -w '%{http_code} %{time_total}'` |
+| `/api/health/feeds` | **18 ok / 0 failed** | `total:18, ok:18, failed:0` |
+| `/api/news` | 366 artikel | `count:366` |
+| `/api/quotes` | 9 ticker = daftar default | `WATCHLIST_JSON` di host **belum** di-set |
+| Judul UI | `britamoe — Berita & Harga Saham` | `curl https://britasahamoe.my.id/` |
+
+Setting yang harus ada di dashboard (tidak satu pun berasal dari repo):
+
+| Setting | Nilai | Catatan |
+|---|---|---|
+| Builder | Railpack, auto-detect | `package.json` di root → `npm ci` → `npm start` |
+| Healthcheck Path | `/health` | statis; `/api/news` menunggu 18 feed → healthcheck gagal |
+| Port | `PORT` suntikan Railway | `server.js:7`, tidak ada field port yang perlu diisi |
+| `RAILPACK_NODE_VERSION` | `22` | `engines` berupa rentang `>=20.12 <27`; parser builder belum tentu resolve rentang |
+| `CACHE_DIR` | `/data` (volume) atau `/tmp` | `/tmp` = cache hilang tiap redeploy, request pertama bayar fetch 18 feed lagi |
+| `REFRESH_TOKEN` | hex 32 byte | tanpa ini `POST /api/news/refresh` balas 503 |
+| `WATCHLIST_JSON` | opsional | tempel JSON **tanpa** kutip tunggal; kutip bikin `JSON.parse` gagal dan server diam-diam balik ke 9 ticker default |
+
+Kalau masih Free plan: container **tidur setelah 5–10 menit tanpa outbound
+traffic** dan bangun saat ada request berikutnya; custom domain hanya masa trial;
+batas 1 project / 3 service / 1 vCPU / 0,5 GB RAM / 0,5 GB volume, kredit $5 per
+bulan. Volume terpasang juga membuat redeploy punya jeda singkat — Railway tidak
+mengizinkan dua deployment me-mount volume yang sama.
+
 Linux case-sensitive: seluruh path di repo sudah huruf kecil (`public/`,
 `assets/`, `data/`, `newsService.js`, `quotesService.js`), diverifikasi lewat
 `git ls-files` pada 2026-12-22 — tidak ada nama yang cuma beda kapitalisasi.
@@ -285,6 +317,7 @@ format `{ savedAt, data }`. Ditulis **sinkron** setiap refresh berhasil.
 | 6 | `git init` + `.gitignore` + repo publik | selesai |
 | 6.1 | README publik, generator dipindah ke `tools/`, dataset keluar dari `assets/` | selesai |
 | 7 | Watchlist development | belum mulai — lihat `documentation/watchlist-development.md` |
+| 8 | Deploy live ke Railway — `https://britasahamoe.my.id` | **live**, 18/18 feed ok, 366 artikel (verifikasi luar 2026-12-22) |
 
 **Utang teknis yang masih terbuka:**
 
